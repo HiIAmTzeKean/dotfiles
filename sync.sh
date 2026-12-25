@@ -11,7 +11,6 @@ cp -p ~/.config/starship.toml "$R/starship/.config/starship.toml"
 cp -p ~/.config/direnv/direnvrc "$R/direnv/.config/direnv/direnvrc"
 cp -p ~/.config/gh/config.yml "$R/gh/.config/gh/config.yml"
 cp -p ~/.config/helix/languages.toml "$R/helix/.config/helix/languages.toml"
-cp -p ~/.config/zed/settings.json "$R/zed/.config/zed/settings.json"
 cp -p ~/.config/marimo/marimo.toml "$R/marimo/.config/marimo/marimo.toml"
 brew bundle dump --file="$R/Brewfile" --force
 git -C "$R" status --short

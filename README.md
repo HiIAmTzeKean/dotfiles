@@ -1,6 +1,6 @@
 # dotfiles
 
-zsh (antidote), git, starship, direnv, gh, helix, zed, marimo configs + Brewfile. Packages are GNU Stow packages mirroring `$HOME`.
+zsh (antidote), git, starship, direnv, gh, helix, marimo configs + Brewfile. Packages are GNU Stow packages mirroring `$HOME`.
 
 ## New machine (Apple Silicon macOS)
 1. `xcode-select --install`

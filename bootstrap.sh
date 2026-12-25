@@ -6,5 +6,5 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 brew bundle --file="$DOTFILES/Brewfile"
 mkdir -p "$HOME/.config"
 cd "$DOTFILES"
-stow -v --no-folding -t "$HOME" zsh git starship direnv gh helix zed marimo
+stow -v --no-folding -t "$HOME" zsh git starship direnv gh helix marimo
 echo "Done. Restore secrets manually (see README), then: exec zsh"
