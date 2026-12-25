@@ -1,0 +1,8 @@
+**/private/*
+private
+**/forecast_au/*.csv
+**/graphify*/*
+BOOKMARKS.md
+.codegraph
+.pre-commit-config.yaml
+**/.claude/settings.local.json

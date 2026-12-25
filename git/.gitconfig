@@ -1,0 +1,21 @@
+[user]
+	useConfigOnly = true
+[includeIf "gitdir:~/flo-repo/"]
+	path = ~/.gitconfig-flo
+[includeIf "gitdir:~/personal/"]
+	path = ~/.gitconfig-personal
+[includeIf "gitdir:~/gatech/"]
+	path = ~/.gitconfig-gatech
+[core]
+	editor = code --wait
+	excludesFile = ~/.gitignore_global
+[fetch]
+	prune = true
+[credential]
+	helper = 
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential

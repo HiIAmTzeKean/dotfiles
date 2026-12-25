@@ -1,0 +1,2 @@
+# Minimal config for agent sessions
+export SHELL=zsh

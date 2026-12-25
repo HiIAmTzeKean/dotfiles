@@ -1,0 +1,42 @@
+# direnv custom helpers.
+#
+# Usage: drop a .envrc in a project and run `direnv allow`:
+#
+#     use floenv sg_prod
+#
+# This mirrors your ~/.zprofile `act_env` (which stays available for manual use):
+# it loads ~/env/.env then ~/env/.env.<name>, sets dbt dirs from the git root,
+# and auto-reloads whenever those files change. Env is scoped to the directory
+# and unloaded automatically when you cd out.
+
+use_floenv() {
+  local name="$1"
+  local env_dir="$HOME/env"
+
+  if [[ -z "$name" ]]; then
+    log_error "use floenv <env>   e.g. 'use floenv sg_prod'"
+    log_error "available: $(ls "$env_dir"/.env.* 2>/dev/null | sed "s#$env_dir/.env.##" | tr '\n' ' ')"
+    return 1
+  fi
+
+  if [[ ! -f "$env_dir/.env.$name" ]]; then
+    log_error "unknown env '$name'"
+    log_error "available: $(ls "$env_dir"/.env.* 2>/dev/null | sed "s#$env_dir/.env.##" | tr '\n' ' ')"
+    return 1
+  fi
+
+  # Reload this .envrc automatically if the sourced env files change.
+  watch_file "$env_dir/.env" "$env_dir/.env.$name"
+
+  dotenv "$env_dir/.env"
+  dotenv "$env_dir/.env.$name"
+
+  local git_root
+  git_root="$(git rev-parse --show-toplevel 2>/dev/null)"
+  if [[ -n "$git_root" ]]; then
+    export DBT_DEPENDENCY_PROJECT_DIR="$git_root/dbt"
+    export DBT_PROFILES_DIR="$git_root/dbt"
+  fi
+
+  log_status "floenv: loaded '$name'"
+}

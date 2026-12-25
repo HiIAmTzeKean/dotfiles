@@ -1,0 +1,8 @@
+[user]
+	name = tzekean-floenergy
+	email = tze@floenergy.sg
+	signingkey = /Users/ngtzekean/.ssh/flo/id_ed25519_flo_github.pub
+[gpg]
+	format = ssh
+[commit]
+    gpgsign = true

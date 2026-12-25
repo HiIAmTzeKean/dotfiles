@@ -1,0 +1,7 @@
+[language-server.sqlfluff]
+command = "sqlfluff-lsp"
+args = ["serve", "--dialect=snowflake"]
+
+[[language]]
+name = "sql"
+language-servers = ["sqlfluff"]
