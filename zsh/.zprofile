@@ -11,46 +11,6 @@ git-fetch-local-branches() {
       | tr '\n' ' ')
 }
 
-function set_uv() {
-  # Define modes and their paths
-  local -A modes=(
-    def     "$HOME/venvs/.def_uv"
-    test     "$HOME/venvs/.test"
-    dagster "$HOME/venvs/.dagster_uv"
-    batt    "$HOME/venvs/.batt"
-    time    "$HOME/venvs/.time"
-    root    "$PWD/.venv"
-  )
-  if [[ -z "$1" || "$1" == "help" ]]; then
-    echo "Usage: set_uv <mode>"
-    echo "Available modes: ${(k)modes}"
-    return 1
-  fi
-  if [[ -n "${modes[$1]}" ]]; then
-    export UV_PROJECT_ENVIRONMENT="${modes[$1]}"
-    echo "UV_PROJECT_ENVIRONMENT set to: $UV_PROJECT_ENVIRONMENT"
-  else
-    echo "Invalid mode: $1"
-    echo "Available modes: ${(k)modes}"
-    return 1
-  fi
-}
-_set_uv() {
-  local -A modes=(
-    def     "$HOME/venvs/.def_uv"
-    dagster "$HOME/venvs/.dagster_uv"
-    batt    "$HOME/venvs/.batt"
-    time    "$HOME/venvs/.time"
-    root    "$PWD/.venv"
-  )
-  local -a values
-  for mode desc in ${(kv)modes}; do
-    values+=("$mode:$desc")
-  done
-  _describe 'mode' values
-}
-compdef _set_uv set_uv
-
 create_env_links() {
   env_dir="$HOME/env"
 
@@ -95,47 +55,6 @@ find_git_root() {
   echo "Git root not found."
   return 1
 }
-
-# set_env() {
-#   local region="$1"
-#   local is_prod="${2:-true}"
-#   if [[ -z "$region" ]]; then
-#     echo "Usage: set_env <region> (sg|au) [is_prod]"
-#     return 1
-#   fi
-#   case "$region" in
-#     sg|au)
-#       set -a
-#       source ~/env/.env
-#       if [[ "$is_prod" == true ]]; then
-#         source ~/env/.env.${region}_prod
-#       else
-#         source ~/env/.env.${region}_staging
-#       fi
-#       local GIT_ROOT
-#       GIT_ROOT=$(find_git_root | grep -oE '/.*')
-#       if [[ -n "$GIT_ROOT" ]]; then
-#         export DBT_DEPENDENCY_PROJECT_DIR="$GIT_ROOT/dbt"
-#         export DBT_PROFILES_DIR="$GIT_ROOT/dbt"
-#       fi
-#       set +a
-#       ;;
-#     *)
-#       echo "Invalid region: $region. Supported regions are 'sg' and 'au'."
-#       return 1
-#       ;;
-#   esac
-# }
-# _set_env() {
-#   local -a regions
-#   regions=('sg:Singapore' 'au:Australia')
-#   if (( CURRENT == 2 )); then
-#     _describe 'region' regions
-#   elif (( CURRENT == 3 )); then
-#     compadd true false
-#   fi
-# }
-# compdef _set_env set_env
 
 act_env() {
   local env_dir="$HOME/env"
@@ -182,103 +101,6 @@ terraform_validate_scheme () {
 	terraform init -backend=false
 	terraform validate
 }
-
-dbt_run() {
-  local cmd="$1"
-  shift
-  local use_defer=1
-  local use_favor=1
-  while [[ "$1" == "nodefer" || "$1" == "nofavor" ]]; do
-    if [[ "$1" == "nodefer" ]]; then
-      use_defer=0
-    elif [[ "$1" == "nofavor" ]]; then
-      use_favor=0
-    fi
-    shift
-  done
-  local selector="$1"
-  shift
-  local base_args=('-t' 'key-pair' '--profile' 'local' '-s' "$selector")
-  local defer_args=("--defer" "--state" "target/prod-run-artifacts/" "--favor-state")
-  if (( use_defer )); then
-    if (( ! use_favor )); then
-      defer_args=("--defer" "--state" "target/prod-run-artifacts/")
-    fi
-  fi
-  case "$cmd" in
-    build)
-      if (( use_defer )); then
-        echo "dbt build ${base_args[*]} $* ${defer_args[*]}"
-        dbt build "${base_args[@]}" "$@" "${defer_args[@]}"
-      else
-        echo "dbt build ${base_args[*]} $*"
-        dbt build "${base_args[@]}" "$@"
-      fi
-      ;;
-    build_modified)
-      echo "dbt build -s state:modified+ --state target/prod-run-artifacts/ -t key-pair --profile local"
-      dbt build -s state:modified+ --state target/prod-run-artifacts/ "${base_args[@]}"
-      ;;
-    compile)
-      if (( use_defer )); then
-        echo "dbt compile ${base_args[*]} $* ${defer_args[*]}"
-        dbt compile "${base_args[@]}" "$@" "${defer_args[@]}"
-      else
-        echo "dbt compile ${base_args[*]} $*"
-        dbt compile "${base_args[@]}" "$@"
-      fi
-      ;;
-    run)
-      if (( use_defer )); then
-        echo "dbt run ${base_args[*]} $* ${defer_args[*]}"
-        dbt run "${base_args[@]}" "$@" "${defer_args[@]}"
-      else
-        echo "dbt run ${base_args[*]} $*"
-        dbt run "${base_args[@]}" "$@"
-      fi
-      ;;
-    test)
-      if (( use_defer )); then
-        echo "dbt test ${base_args[*]} $* ${defer_args[*]}"
-        dbt test "${base_args[@]}" "$@" "${defer_args[@]}"
-      else
-        echo "dbt test ${base_args[*]} $*"
-        dbt test "${base_args[@]}" "$@"
-      fi
-      ;;
-    ls)
-      echo "dbt ls ${base_args[*]} $*"
-      dbt ls "${base_args[@]}" "$@"
-      ;;
-    run-operation)
-      echo "dbt run-operation $selector $*"
-      dbt run-operation "$selector" "$@"
-      ;;
-    *)
-      echo "Usage: dbt_run <build|build_modified|compile|run|test|ls|run-operation> [nodefer] [nofavor] <selector> [--exclude model1 model2 ...] [extra args...]"
-      return 1
-      ;;
-  esac
-}
-_dbt_run() {
-  local -a commands
-  commands=('build:dbt build' 'build_modified:dbt build -s state:modified+' 'compile:dbt compile' 'test:dbt test' 'ls:dbt ls')
-  if (( CURRENT == 2 )); then
-    _describe 'command' commands
-  elif (( CURRENT == 3 )); then
-    compadd nodefer nofavor
-  elif (( CURRENT == 4 )); then
-    _message 'type your selector'
-  elif (( CURRENT == 5 )); then
-    compadd --exclude
-  elif (( CURRENT > 5 )); then
-    # If --exclude is present, suggest models after it
-    if (( CURRENT > 6 )) && [[ "${words[CURRENT-1]}" == "--exclude" ]]; then
-      _message 'type model names to exclude'
-    fi
-  fi
-}
-compdef _dbt_run dbt_run
 
 pt() {
   pytest -k "$1" -vv --color=yes -s --log-cli-level=INFO

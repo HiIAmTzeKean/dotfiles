@@ -19,8 +19,6 @@ brew "node"
 brew "devcontainer"
 # Load/unload environment variables based on $PWD
 brew "direnv"
-# Pack, ship and run any application as a lightweight container
-brew "docker"
 # Embeddable SQL OLAP Database Management System
 brew "duckdb"
 # Program that can automate interactive applications
@@ -47,20 +45,14 @@ brew "libiodbc"
 brew "ollama"
 # Your own personal AI assistant
 brew "openclaw-cli"
-# Open client for Cisco AnyConnect VPN
-brew "openconnect"
 # Development kit for the Java programming language
 brew "openjdk"
 # OpenBSD freely-licensed SSH connectivity tools
 brew "openssh"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
-# Execute binaries from Python packages in isolated environments
-brew "pipx"
 # Draw UML diagrams
 brew "plantuml"
-# Tool for managing OCI containers and pods
-brew "podman"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
 # Software environment for statistical computing
@@ -89,8 +81,6 @@ brew "ty"
 brew "uv"
 # Bundler for JavaScript and friends
 brew "webpack"
-# Tools for the WireGuard secure network tunnel
-brew "wireguard-tools"
 # Process YAML, JSON, XML, CSV and properties documents from the CLI
 brew "yq"
 # Shell extension to navigate your filesystem faster
@@ -109,6 +99,8 @@ cask "chatgpt"
 cask "claude"
 # Voice and text chat software
 cask "discord"
+# Collaborative team software
+cask "figma"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # Full TeX Live distribution with GUI applications
@@ -145,6 +137,8 @@ cask "tradingview"
 cask "visual-studio-code"
 # Free messaging and calling application
 cask "wechat"
+# Native desktop client for WhatsApp
+cask "whatsapp"
 # Video communication and virtual meeting platform
 cask "zoom"
 # Collect, organise, cite, and share research sources
